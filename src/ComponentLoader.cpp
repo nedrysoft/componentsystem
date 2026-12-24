@@ -161,7 +161,10 @@ auto Nedrysoft::ComponentSystem::ComponentLoader::addComponents(const QString &c
 }
 
 auto Nedrysoft::ComponentSystem::ComponentLoader::loadComponents(
-        std::function<bool(Nedrysoft::ComponentSystem::Component *)> loadFunction) -> void {
+        std::function<bool(Nedrysoft::ComponentSystem::Component *)> loadFunction,
+        std::function<void(
+                Nedrysoft::ComponentSystem::Component *,
+                Nedrysoft::ComponentSystem::ComponentLoader::LoadStage)> progressFunction) -> void {
 
     QList<Nedrysoft::ComponentSystem::Component *> componentLoadList;
     QList<Nedrysoft::ComponentSystem::Component *> resolvedLoadList;
@@ -247,6 +250,10 @@ auto Nedrysoft::ComponentSystem::ComponentLoader::loadComponents(
             }
         }
 
+        if (progressFunction) {
+            progressFunction(component, LoadStage::Loading);
+        }
+
         // check if dependencies are loaded, if not then this component cannot be loaded
 
         auto pluginLoader = new QPluginLoader(component->filename());
@@ -286,6 +293,10 @@ auto Nedrysoft::ComponentSystem::ComponentLoader::loadComponents(
         auto componentInterface = qobject_cast<Nedrysoft::ComponentSystem::IComponent *>(
                 componentPair.first->instance());
 
+        if (progressFunction) {
+            progressFunction(componentPair.second, LoadStage::Initialising);
+        }
+
         componentInterface->initialiseEvent();
     }
 
@@ -295,6 +306,10 @@ auto Nedrysoft::ComponentSystem::ComponentLoader::loadComponents(
          loadedComponentIterator < m_loadOrder.rend(); loadedComponentIterator++) {
         auto componentInterface = qobject_cast<Nedrysoft::ComponentSystem::IComponent *>(
                 loadedComponentIterator->first->instance());
+
+        if (progressFunction) {
+            progressFunction(loadedComponentIterator->second, LoadStage::Finishing);
+        }
 
         componentInterface->initialisationFinishedEvent();
     }

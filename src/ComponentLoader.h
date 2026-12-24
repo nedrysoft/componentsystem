@@ -73,6 +73,15 @@ namespace Nedrysoft { namespace ComponentSystem {
             Q_DECLARE_FLAGS(LoadFlags, LoadFlag)
             Q_FLAGS(LoadFlags)
 
+            /**
+             * @brief       The stages that each component goes through while the components are loaded.
+             */
+            enum class LoadStage {
+                Loading,
+                Initialising,
+                Finishing
+            };
+
         public:
             /**
              * @brief       Constructs a ComponentLoader which is a child of the parent.
@@ -101,8 +110,15 @@ namespace Nedrysoft { namespace ComponentSystem {
              *
              * @param[in]   loadFunction the load function is a callback that allows the application to selectively
              *              load components, i.e the user can disable certain components.
+             * @param[in]   progressFunction the progress function is a callback that is called just before each stage
+             *              of each component, i.e so that a splash screen can show what is happening.
              */
-            auto loadComponents(std::function<bool(Nedrysoft::ComponentSystem::Component *)> loadFunction = nullptr) -> void;
+            auto loadComponents(
+                    std::function<bool(Nedrysoft::ComponentSystem::Component *)> loadFunction = nullptr,
+                    std::function<void(
+                            Nedrysoft::ComponentSystem::Component *,
+                            Nedrysoft::ComponentSystem::ComponentLoader::LoadStage)> progressFunction = nullptr
+            ) -> void;
 
             /**
              * @brief       Returns the list of all discovered components.

@@ -82,6 +82,19 @@ loader->loadComponents([=](Nedrysoft::ComponentSystem::Component *component){
 // a component has been disabled or possibly that it needs a registration key and it's not valid etc.
 });
 ```
+
+An optional second function is called just before each component is loaded, initialised and finished, so that the application can show its progress while it starts.
+
+```c++
+using ComponentLoader = Nedrysoft::ComponentSystem::ComponentLoader;
+
+loader->loadComponents(nullptr, [=](Nedrysoft::ComponentSystem::Component *component, ComponentLoader::LoadStage stage) {
+    if (stage == ComponentLoader::LoadStage::Initialising) {
+        splashScreen->showMessage("Initialising " + component->name());
+    }
+});
+```
+
 ## Creating a Component
 
 Creating a component is simple, create a new class in your dynamic library and make it a subclass of IComponent.
